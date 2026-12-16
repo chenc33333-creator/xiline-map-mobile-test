@@ -48,18 +48,22 @@ html,body{height:100%;height:100dvh;overflow:hidden;overscroll-behavior:none;-we
 `;document.head.appendChild(readyStyle);
 document.querySelector('meta[name="viewport"]').content='width=device-width,initial-scale=1,viewport-fit=cover';
 const retry=document.createElement('button');retry.className='layer-retry hidden';retry.textContent='图层加载较慢，点击重试';retry.setAttribute('aria-label','重试加载当前地图图层');document.body.appendChild(retry);
+// 提示随标题卡自然排布，避免覆盖图层切换按钮。
+retry.style.cssText='position:static;display:block;width:100%;max-width:none;margin-top:10px';document.querySelector('.top').appendChild(retry);
+function layoutMobileTools(){const tools=document.querySelector('.tools');const landscape=matchMedia('(max-height:480px) and (orientation:landscape)').matches;if(innerWidth<=600&&!landscape&&!document.body.classList.contains('observing')){tools.style.top=(document.querySelector('.top').getBoundingClientRect().bottom+12)+'px'}else{tools.style.removeProperty('top')}}
+new ResizeObserver(layoutMobileTools).observe(document.querySelector('.top'));window.addEventListener('resize',layoutMobileTools);layoutMobileTools();
 if(map){
   let loadingTimer,successes=0;
   function startLoading(){successes=0;retry.classList.add('hidden');clearTimeout(loadingTimer);loadingTimer=setTimeout(()=>{if(!successes){retry.textContent=navigator.onLine?'图层加载较慢 · 点击重试':'网络已断开 · 联网后点击重试';retry.classList.remove('hidden')}},15000)}
   for(const layer of [imagery,street,...Object.values(historyLayers)]){
     layer.on('loading',()=>{if(current===layer)startLoading()});
-    layer.on('tileload',()=>{if(current===layer){successes++;retry.classList.add('hidden');clearTimeout(loadingTimer)}});
+    layer.on('tileload',()=>{if(current===layer){successes++;retry.classList.add('hidden');clearTimeout(loadingTimer);const historyMode=Object.keys(historyLayers).find(id=>historyLayers[id]===layer);if(historyMode){const source=historySources[historyMode];$('state').textContent=source.date+' · '+source.label+' · 10 m'}}});
     layer.on('tileerror',()=>{if(current===layer&&!successes){retry.textContent='图层加载失败 · 点击重试，或切换底图';retry.classList.remove('hidden')}});
   }
   retry.onclick=()=>{current.redraw();startLoading()};
   window.addEventListener('offline',()=>{retry.textContent='网络已断开 · 已加载的地图仍可查看';retry.classList.remove('hidden')});
   window.addEventListener('online',()=>{current.redraw();startLoading()});
-  document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{setTimeout(()=>{map.closePopup();startLoading()},0)}));
+  document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{$('cardbody').classList.add('hidden');$('fold').textContent='展开';$('fold').setAttribute('aria-expanded','false');setTimeout(()=>{map.closePopup();startLoading()},0)}));
   const resize=()=>{map.invalidateSize({pan:false});spaceZoom();for(const marker of recordMarkers){const tooltip=marker.getTooltip();if(tooltip){tooltip.options.direction=map.getSize().x<=600?'left':'right';tooltip.options.offset=L.point(map.getSize().x<=600?-54:0,0);tooltip.update()}}};
   window.addEventListener('resize',resize);window.visualViewport?.addEventListener('resize',resize);
   map.on('popupopen',e=>{setObserving(true);e.popup.options.maxWidth=Math.min(320,map.getSize().x-48);e.popup.options.autoPanPaddingTopLeft=L.point(16,116);e.popup.options.autoPanPaddingBottomRight=L.point(16,116);e.popup.update();for(const m of recordMarkers)m.getElement()?.classList.toggle('selected-observation',m.getPopup()===e.popup)});
