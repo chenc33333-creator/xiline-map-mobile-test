@@ -137,7 +137,7 @@ $('panel').addEventListener('click',e=>{if(e.target===$('panel')){const r=$('pan
   const title=text=>'<h2 tabindex="-1" autofocus>'+esc(text)+'</h2>';
   function error(text){const node=$('community-error');if(node){node.textContent=text;node.focus()}else toast(text)}
   function write(storageKey,list){try{localStorage.setItem(storageKey,JSON.stringify(list));return true}catch{error('本机空间不足或浏览器禁止保存。请先导出现有记录，再重试。');return false}}
-  function exportFile(kind,records,extra={}){const payload={product:'汐线',version:1,kind,exportedAt:new Date().toISOString(),scope:kind==='标记'&&window.xilineCloud?.user?'当前账号的私人标记导出':'仅本机记录，未在线发送',...extra,records};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json;charset=utf-8'});const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='汐线_'+kind+'_'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('已生成导出文件，请在浏览器下载中查看')}
+  function exportFile(kind,records,extra={}){const payload={product:'汐线',version:1,kind,exportedAt:new Date().toISOString(),scope:kind==='标记'&&window.xilineCloud?.user?'当前账号的私人标记导出':'仅本机记录，未在线发送',...extra,records};const filename='汐线_'+kind+'_'+new Date().toISOString().slice(0,10)+'.json';if(window.xilineNativeExport){try{window.xilineNativeExport(payload,filename);toast('请选择保存位置，完成后会提示保存结果。')}catch(error){toast(error.message||'未能打开保存窗口，请重试。')}return}const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json;charset=utf-8'});const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=filename;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('已生成导出文件，请在浏览器下载中查看')}
   function tabs(active){return '<nav class="community-tabs" aria-label="留言与反馈"><button type="button" data-tab="board" class="'+(active==='board'?'active':'')+'">留言板</button><button type="button" data-tab="feedback" class="'+(active==='feedback'?'active':'')+'">用户反馈</button></nav>'}
   function bindTabs(){document.querySelectorAll('[data-tab]').forEach(button=>button.onclick=()=>button.dataset.tab==='board'?showBoard():showFeedback())}
   const empty=text=>'<p class="community-empty">'+esc(text)+'</p>';
@@ -169,7 +169,527 @@ button{font-weight:600}.top{background:#fffffff5;border-color:#fff;box-shadow:0 
 @media(min-width:601px){.point-card{left:50%;right:auto;transform:translateX(-50%);width:350px;bottom:42px}.top{width:352px}.observing .top{width:296px}}
 @media(max-height:480px) and (orientation:landscape){.top{width:300px}.observing .top{width:296px}.sync-chip{min-height:22px;font-size:10px;margin-top:3px;padding:3px 6px}.observing .sync-chip{min-height:20px;font-size:10px}.point-card{left:auto;right:12px;bottom:24px;transform:none;width:260px;padding:10px 12px}.point-card h2{font-size:16px}.point-card p{margin:5px 0 8px;font-size:11px}.point-eyebrow{display:none}.point-card .next{min-height:38px;padding:7px;font-size:13px}.point-card-head>button{min-height:32px}.tools{grid-template-columns:repeat(3,76px)}.local-note{font-size:12px!important}}
 `;document.head.appendChild(style);})();
-</script><!-- MAP_POLISH_END --></body></html>
+</script><!-- MAP_POLISH_END --><style id="xiline-ui-v4">:root {
+  --ink: #153a40;
+  --muted: #526b70;
+  --brand: #076f73;
+  --surface: #f8fbf9;
+  --line: #d0e0dc;
+  --elevation: 0 4px 18px rgba(10, 39, 43, .20);
+}
+html, body { height: 100%; height: 100dvh; }
+body { color: var(--ink); }
+button { -webkit-tap-highlight-color: transparent; }
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+  outline: 3px solid #087c82; outline-offset: 3px;
+}
+.top, .observing .top {
+  top: max(16px, env(safe-area-inset-top)) !important;
+  left: max(16px, env(safe-area-inset-left)) !important;
+  right: auto !important;
+  width: min(340px, calc(100vw - 100px)) !important;
+  max-width: none !important;
+  padding: 12px !important;
+  background: var(--surface) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 18px !important;
+  box-shadow: var(--elevation) !important;
+}
+.ui-heading { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.ui-logo { width: 34px; height: 34px; flex: none; display: grid; place-items: center; background: var(--brand); border-radius: 10px; color: white; }
+.ui-heading-text { flex: 1; min-width: 0; }
+.top .ui-heading h1, .observing .top .ui-heading h1 {
+  display: block !important; color: var(--muted); font-size: 12px; font-weight: 500;
+  line-height: 1.4; margin: 2px 0 0; letter-spacing: 0;
+}
+.top .ui-heading .brand, .observing .top .ui-heading .brand {
+  display: block !important; color: var(--ink); font-size: 16px; letter-spacing: .5px; line-height: 1.25;
+}
+.ui-subtitle { display: block; font-size: 11px; line-height: 1.4; color: var(--muted); }
+.top h1, .observing .top h1, .top > p { display: none !important; }
+.ui-heading button {
+  flex: none; display: grid !important; place-items: center;
+  width: 40px; height: 40px; min-width: 40px; min-height: 40px;
+  padding: 0 !important; border: 1px solid var(--line) !important;
+  border-radius: 12px !important; color: var(--brand) !important; background: white !important;
+  box-shadow: none !important; font-size: 0 !important;
+}
+.ui-heading svg, .tools svg { width: 21px; height: 21px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ui-logo svg { width: 24px; height: 24px; }
+.top .tabs, .observing .top .tabs { display: flex; gap: 3px; background: #e5eeea; padding: 3px; border-radius: 12px; margin: 0; }
+.top .tabs button, .observing .top .tabs button {
+  flex: 1; min-width: 0; min-height: 40px; padding: 5px 3px;
+  border-radius: 9px; font-size: 13px; white-space: nowrap; color: #36565b;
+}
+.top .tabs button.active { background: var(--brand); color: white; }
+.top .status, .observing .top .status { margin: 8px 2px 0; color: var(--muted); font-size: 11px; line-height: 1.4; }
+.top .sync-chip, .observing .top .sync-chip { margin-top: 5px; min-height: 28px; padding: 4px 7px; font-size: 11px; }
+.observing .top .status, .observing .top .sync-chip { display: none; }
+.observing .bottom .cardhead, .observing .bottom .cardbody { display: none !important; }
+.tools, .observing .tools {
+  position: absolute !important; top: max(16px, env(safe-area-inset-top)) !important;
+  right: max(16px, env(safe-area-inset-right)) !important; left: auto !important;
+  display: flex !important; flex-direction: column; gap: 8px !important;
+}
+.tools button, .observing .tools button {
+  display: flex !important; flex-direction: column; align-items: center; justify-content: center;
+  width: 60px !important; min-width: 60px !important; min-height: 54px !important;
+  padding: 5px 2px !important; gap: 3px; border-radius: 15px !important;
+  border: 1px solid var(--line) !important; background: var(--surface) !important;
+  color: var(--ink) !important; box-shadow: var(--elevation) !important;
+  font-size: 11px !important; line-height: 1.2;
+}
+.tools #save { background: var(--brand) !important; color: white !important; border-color: var(--brand) !important; }
+.tools #quiet { display: none !important; }
+.bottom, .observing .bottom {
+  left: max(16px, env(safe-area-inset-left)) !important;
+  bottom: calc(38px + env(safe-area-inset-bottom)) !important;
+  width: min(300px, calc(100vw - 100px)) !important;
+  border: 1px solid var(--line); border-radius: 15px !important;
+  background: var(--surface) !important; box-shadow: var(--elevation) !important;
+}
+.bottom .cardhead, .observing .bottom .cardhead { display: flex !important; align-items: center; gap: 6px; padding: 8px 10px; }
+.bottom .cardhead strong { flex: 1; font-size: 12px; line-height: 1.4; color: var(--ink); }
+.bottom .toggle { min-height: 36px; padding: 4px 8px; font-size: 11px; }
+.bottom #law, .observing .bottom #law {
+  display: block; width: 100%; min-height: 38px; padding: 7px 10px; margin: 0;
+  border: 0; border-top: 1px solid var(--line); border-radius: 0;
+  font-size: 12px !important; color: var(--brand); background: #e8f2ee;
+}
+.observing .bottom #law::after { content: none !important; }
+.observing .cardbody:not(.hidden) { display: block; }
+.bottom .cardbody { max-height: 22dvh; overflow: auto; padding: 0 10px 8px; }
+.leaflet-control-zoom { margin-bottom: 150px !important; }
+.leaflet-control-zoom a { color: var(--brand) !important; }
+dialog { color: var(--ink); background: var(--surface); }
+dialog h2 { color: var(--ink); font-size: 22px; letter-spacing: .2px; }
+dialog p { color: var(--muted); }
+dialog button, dialog input, dialog textarea, dialog select { font-size: 16px; }
+dialog button { min-height: 44px; }
+.community-item { border: 1px solid var(--line); border-radius: 14px; }
+.point-card { background: var(--surface) !important; border-color: var(--line) !important; }
+@media (max-width: 600px) {
+  .top, .observing .top { top: max(10px, env(safe-area-inset-top)) !important; left: max(10px, env(safe-area-inset-left)) !important; padding: 9px !important; border-radius: 15px !important; }
+  .tools, .observing .tools { top: max(10px, env(safe-area-inset-top)) !important; right: max(10px, env(safe-area-inset-right)) !important; gap: 6px !important; }
+  .tools button, .observing .tools button { width: 52px !important; min-width: 52px !important; min-height: 49px !important; border-radius: 13px !important; }
+  .ui-heading { margin-bottom: 7px; gap: 6px; }
+  .ui-logo { width: 28px; height: 28px; border-radius: 8px; }
+  .ui-heading button { width: 36px; height: 40px; min-width: 36px; }
+  .ui-subtitle { font-size: 10px; }
+  .top .ui-heading .brand { font-size: 14px; }
+  .bottom, .observing .bottom { left: 10px !important; bottom: calc(34px + env(safe-area-inset-bottom)) !important; }
+  .leaflet-control-zoom { margin-bottom: 140px !important; }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  .top, .observing .top { width: 280px !important; top: 8px !important; left: 8px !important; padding: 8px !important; }
+  .tools, .observing .tools { top: 8px !important; right: 8px !important; display: grid !important; grid-template-columns: repeat(2, 48px) !important; gap: 5px !important; }
+  .tools button, .observing .tools button { min-height: 43px !important; width: 48px !important; min-width: 48px !important; }
+  .tools svg { width: 17px; height: 17px; }
+  .top .sync-chip { display: none; }
+  .bottom, .observing .bottom { bottom: 24px !important; width: 220px !important; }
+  .leaflet-control-zoom { display: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+/* Keep the map visible while retaining the secondary controls. */
+.top .sync-chip { display: none !important; }
+.ui-heading #account { position: relative; }
+.ui-heading #account::after {
+  content: ''; position: absolute; top: 3px; right: 3px;
+  width: 8px; height: 8px; border-radius: 50%; background: #829a94;
+  border: 2px solid white;
+}
+.ui-heading #account[data-sync="synced"]::after { background: #168459; }
+.ui-heading #account[data-sync="warning"]::after,
+.ui-heading #account[data-sync="pending"]::after { background: #b66b16; }
+.top, .observing .top { padding: 10px !important; }
+.ui-heading { margin-bottom: 7px; }
+.top .tabs button, .observing .top .tabs button { min-height: 38px; }
+.top .status { margin-top: 5px; }
+.tools, .observing .tools { gap: 7px !important; }
+.tools button, .observing .tools button {
+  width: 50px !important; min-width: 50px !important; min-height: 48px !important;
+  border-radius: 14px !important; font-size: 10px !important;
+}
+.tools svg { width: 20px; height: 20px; }
+.ui-more-panel {
+  position: absolute; z-index: 700; top: max(16px, env(safe-area-inset-top));
+  right: calc(max(16px, env(safe-area-inset-right)) + 60px);
+  width: 164px; padding: 10px; border-radius: 16px;
+  background: var(--surface); border: 1px solid var(--line); box-shadow: var(--elevation);
+}
+.ui-more-panel[hidden] { display: none !important; }
+.ui-more-panel strong { display: block; margin: 2px 6px 7px; font-size: 12px; color: var(--muted); }
+.ui-more-panel button {
+  width: 100%; min-height: 44px; display: flex; align-items: center; gap: 9px;
+  padding: 8px; border: 0; border-radius: 9px; background: transparent;
+  color: var(--ink); text-align: left; font-size: 14px;
+}
+.ui-more-panel button:hover, .ui-more-panel button:focus-visible { background: #e4f0eb; }
+.ui-more-panel svg { width: 20px; height: 20px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.bottom:has(.cardbody.hidden), .observing .bottom:has(.cardbody.hidden) {
+  display: flex !important; align-items: center; width: max-content !important; right: auto !important; overflow: hidden;
+}
+.bottom:has(.cardbody.hidden) .cardhead, .observing .bottom:has(.cardbody.hidden) .cardhead {
+  display: flex !important; padding: 0;
+}
+.bottom:has(.cardbody.hidden) .cardhead strong { display: none; }
+.bottom:has(.cardbody.hidden) .toggle {
+  min-height: 42px; padding: 8px 12px; border: 0; border-radius: 0;
+  font-size: 0; background: transparent; color: var(--ink);
+}
+.bottom:has(.cardbody.hidden) .toggle::after { content: '水域说明 ⌄'; font-size: 12px; }
+.bottom:has(.cardbody.hidden) #law, .observing .bottom:has(.cardbody.hidden) #law {
+  width: auto; min-height: 42px; border-top: 0; border-left: 1px solid var(--line);
+  padding: 8px 12px; white-space: nowrap;
+}
+.leaflet-control-zoom { margin-bottom: 96px !important; }
+.point-card { border-radius: 16px !important; padding: 12px 14px !important; }
+.point-card .point-eyebrow { font-size: 10px; }
+.point-card h2 { margin-top: 2px; }
+.point-card p { margin: 4px 0 9px; }
+@media (max-width: 600px) {
+  .ui-more-panel { top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); }
+  .top, .observing .top { width: min(340px, calc(100vw - 80px)) !important; }
+  .leaflet-control-zoom { margin-bottom: 92px !important; }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  .tools, .observing .tools { display: flex !important; }
+  .tools button, .observing .tools button { min-height: 42px !important; }
+  .ui-more-panel { top: 8px; right: 66px; }
+  .leaflet-control-zoom { display: none !important; }
+}
+
+:root { --nav-height: calc(68px + env(safe-area-inset-bottom)); }
+.app-nav {
+  position: fixed; z-index: 1100; left: 0; right: 0; bottom: 0;
+  height: var(--nav-height); padding: 5px max(10px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(10px, env(safe-area-inset-left));
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+  background: #f8fbf9; border-top: 1px solid #cfdfd9;
+  box-shadow: 0 -3px 18px #153a4012;
+}
+.app-nav button {
+  border: 0; border-radius: 12px; background: transparent;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 3px; min-height: 56px; padding: 3px 0 5px; color: #5a7275;
+  font-size: 12px; font-weight: 500; line-height: 1.2;
+}
+.app-nav .nav-icon {
+  width: 58px; height: 29px; display: grid; place-items: center;
+  border-radius: 18px; position: relative;
+}
+.app-nav svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.app-nav button[aria-current="page"] { color: #086d70; font-weight: 700; }
+.app-nav button[aria-current="page"] .nav-icon { background: #dcefe7; }
+.app-nav button:hover { background: #eaf3ee; }
+.app-nav [data-sync="warning"] .nav-icon::after,
+.app-nav [data-sync="pending"] .nav-icon::after {
+  content: ''; position: absolute; right: 13px; top: 3px;
+  width: 6px; height: 6px; background: #b66b16; border: 1px solid #f8fbf9; border-radius: 50%;
+}
+#map { bottom: var(--nav-height); }
+.bottom, .observing .bottom { bottom: calc(var(--nav-height) + 30px) !important; }
+.leaflet-control-zoom { margin-bottom: 88px !important; }
+.point-card { bottom: calc(var(--nav-height) + 32px) !important; }
+.map-toast { bottom: calc(var(--nav-height) + 94px) !important; }
+.observing .bottom .cardbody:not(.hidden) { display: block !important; }
+.observing .bottom:has(.cardbody:not(.hidden)) .cardhead { display: flex !important; }
+dialog { max-height: calc(100dvh - var(--nav-height) - 16px); bottom: var(--nav-height); }
+dialog.nav-page {
+  position: fixed; z-index: 1050; inset: 0 0 var(--nav-height) 0;
+  margin: 0; width: 100%; max-width: none; height: calc(100dvh - var(--nav-height));
+  max-height: none; border: 0; border-radius: 0; box-shadow: none;
+  padding: max(24px, env(safe-area-inset-top)) max(22px, env(safe-area-inset-right)) 24px max(22px, env(safe-area-inset-left));
+  overflow-y: auto; overscroll-behavior: contain; background: #f0f5f2;
+}
+dialog.nav-page::before { display: none; }
+dialog.nav-page > #content { max-width: 680px; margin: 0 auto; }
+dialog.nav-page > button { display: block; max-width: 680px; width: 100%; margin: 22px auto 0; background: #e2ece6; }
+dialog.nav-page h2 { margin: 0 0 12px; font-size: 25px; }
+dialog.nav-page .community-item { background: #fff; margin-top: 12px; padding: 16px; }
+dialog.nav-page .community-tabs { background: #f0f5f2; padding-bottom: 10px; }
+dialog.nav-page .community-empty { background: white; padding: 32px 20px; border-radius: 16px; text-align: center; color: #526b70; }
+body[data-route]:not([data-route="map"]) .top,
+body[data-route]:not([data-route="map"]) .tools,
+body[data-route]:not([data-route="map"]) .bottom { visibility: hidden; }
+@media (min-width: 900px) {
+  .app-nav { left: 50%; right: auto; width: 440px; transform: translateX(-50%); border: 1px solid #cfdfd9; border-bottom: 0; border-radius: 20px 20px 0 0; }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  :root { --nav-height: calc(54px + env(safe-area-inset-bottom)); }
+  .app-nav { padding-top: 2px; }
+  .app-nav button { min-height: 48px; flex-direction: row; gap: 4px; }
+  .app-nav .nav-icon { width: 40px; height: 30px; }
+  .point-card { bottom: calc(var(--nav-height) + 24px) !important; }
+}
+</style><script>(() => {
+  const top = document.querySelector('.top');
+  const tools = document.querySelector('.tools');
+  if (!top || !tools) return;
+  const paths = {
+    wave: '<path d="M2 9c3-5 6-5 10 0s7 5 10 0M2 15c3-5 6-5 10 0s7 5 10 0"/>',
+    layers: '<path d="m3 8 9-5 9 5-9 5-9-5Zm0 5 9 5 9-5M3 18l9 5 9-5"/>',
+    home: '<path d="M12 22s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12Z"/><circle cx="12" cy="10" r="2.5"/>',
+    save: '<path d="M12 22s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12ZM9 10h6m-3-3v6"/>',
+    records: '<path d="M8 5h12M8 12h12M8 19h12M3 5h1m-1 7h1m-1 7h1"/>',
+    account: '<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',
+    fold: '<path d="m7 14 5-5 5 5"/>',
+    locate: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/>',
+    community: '<path d="M21 11a8 8 0 0 1-8 8H9l-5 3 1-5a8 8 0 1 1 16-6Z"/>'
+  };
+  const icon = name => '<svg viewBox="0 0 24 24" aria-hidden="true">' + paths[name] + '</svg>';
+  const heading = document.createElement('div');
+  heading.className = 'ui-heading';
+  const logo = document.createElement('span');
+  logo.className = 'ui-logo';
+  logo.innerHTML = icon('wave');
+  const label = document.createElement('div');
+  label.className = 'ui-heading-text';
+  const brand = top.querySelector('.brand');
+  const title = top.querySelector('h1');
+  brand.textContent = '汐线 · XILINE';
+  title.classList.add('ui-subtitle');
+  label.append(brand, title);
+  heading.append(logo, label);
+  top.prepend(heading);
+  function decorate(button, name, caption, compact = false) {
+    if (!button) return;
+    button.innerHTML = icon(name) + (compact ? '' : '<span>' + caption + '</span>');
+    button.setAttribute('aria-label', caption);
+    button.title = caption;
+  }
+  const account = document.getElementById('account');
+  if (account) {
+    decorate(account, 'account', '账号与同步', true);
+    heading.append(account);
+    new MutationObserver(() => {
+      if (!account.querySelector('svg')) {
+        const state = account.textContent;
+        decorate(account, 'account', '账号与同步 · ' + state, true);
+      }
+    }).observe(account, {childList: true, characterData: true, subtree: true});
+  }
+  const toggle = document.getElementById('paneltoggle');
+  if (toggle) {
+    decorate(toggle, 'fold', '收起信息', true);
+    heading.append(toggle);
+    const refresh = () => {
+      const collapsed = document.body.classList.contains('observing');
+      toggle.setAttribute('aria-label', collapsed ? '展开信息' : '收起信息');
+      toggle.title = collapsed ? '展开信息' : '收起信息';
+      toggle.style.transform = collapsed ? 'rotate(180deg)' : '';
+    };
+    new MutationObserver(refresh).observe(document.body, {attributes: true, attributeFilter: ['class']});
+    new MutationObserver(() => {
+      if (!toggle.querySelector('svg')) {
+        toggle.innerHTML = icon('fold');
+        refresh();
+      }
+    }).observe(toggle, {childList: true, characterData: true, subtree: true});
+    refresh();
+  }
+  for (const [id, name, caption] of [
+    ['save', 'save', '加标记'], ['records', 'records', '我的标记'],
+    ['locate', 'locate', '本人位置'], ['layers', 'layers', '底图'],
+    ['home', 'home', '回水库'], ['community', 'community', '留言反馈']
+  ]) {
+    const button = document.getElementById(id);
+    if (button) { decorate(button, name, caption); tools.append(button); }
+  }
+  const more = document.createElement('button');
+  more.id = 'ui-more';
+  more.type = 'button';
+  paths.more = '<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>';
+  decorate(more, 'more', '更多');
+  more.setAttribute('aria-expanded', 'false');
+  more.setAttribute('aria-controls', 'ui-more-panel');
+  tools.append(more);
+  const menu = document.createElement('div');
+  menu.id = 'ui-more-panel';
+  menu.className = 'ui-more-panel';
+  menu.setAttribute('aria-label', '地图工具');
+  menu.hidden = true;
+  const menuTitle = document.createElement('strong');
+  menuTitle.textContent = '地图工具';
+  menu.append(menuTitle);
+  for (const id of ['records', 'home', 'community']) {
+    const button = document.getElementById(id);
+    if (button) {
+      menu.append(button);
+      button.addEventListener('click', () => closeMenu(false));
+    }
+  }
+  document.body.append(menu);
+  function closeMenu(returnFocus) {
+    menu.hidden = true;
+    more.setAttribute('aria-expanded', 'false');
+    if (returnFocus) more.focus();
+  }
+  more.addEventListener('click', () => {
+    if (!menu.hidden) { closeMenu(true); return; }
+    menu.hidden = false;
+    if (matchMedia('(max-width: 600px)').matches) {
+      const anchor = more.getBoundingClientRect();
+      menu.style.top = Math.max(8, Math.min(anchor.bottom + 6, innerHeight - menu.offsetHeight - 8)) + 'px';
+    } else {
+      menu.style.removeProperty('top');
+    }
+    more.setAttribute('aria-expanded', 'true');
+    menu.querySelector('button')?.focus({preventScroll:true});
+  });
+  document.addEventListener('pointerdown', event => {
+    if (!menu.hidden && !menu.contains(event.target) && !more.contains(event.target)) closeMenu(false);
+  }, true);
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !menu.hidden) { event.preventDefault(); closeMenu(true); }
+  });
+  const law = document.getElementById('law');
+  if (law) {
+    law.textContent = '法规与数据 ↗';
+    law.setAttribute('aria-label', '当地法规与数据说明');
+  }
+  const chip = document.querySelector('.sync-chip');
+  if (chip && account) {
+    const updateAccount = () => {
+      account.dataset.sync = chip.dataset.status || 'guest';
+      account.title = '账号与同步 · ' + chip.textContent;
+      account.setAttribute('aria-label', account.title);
+    };
+    new MutationObserver(updateAccount).observe(chip, {attributes:true, childList:true, characterData:true, subtree:true});
+    updateAccount();
+  }
+})();
+
+(() => {
+  const dialog = document.getElementById('panel');
+  if (!dialog) return;
+  const paths = {
+    map: '<path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2V5Zm6-2v16m6-14v16"/>',
+    records: '<path d="M12 22s7-6 7-12a7 7 0 1 0-14 0c0 6 7 12 7 12Z"/><circle cx="12" cy="10" r="2.5"/>',
+    community: '<path d="M21 11a8 8 0 0 1-8 8H9l-5 3 1-5a8 8 0 1 1 16-6Z"/><path d="M8 10h8m-8 4h5"/>',
+    account: '<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>'
+  };
+  const drafts = new Map();
+  const draftForms = new Set(['board-form', 'feedback-form']);
+  function readFields(form) {
+    return [...form.querySelectorAll('input[name],select[name],textarea[name]')].map(input => ({
+      name:input.name, value:input.value, checked:input.checked
+    }));
+  }
+  document.addEventListener('input', event => {
+    const form = event.target.form;
+    if (form && draftForms.has(form.id)) drafts.set(form.id, readFields(form));
+  });
+  document.addEventListener('change', event => {
+    const form = event.target.form;
+    if (form && draftForms.has(form.id)) drafts.set(form.id, readFields(form));
+  });
+  document.addEventListener('submit', event => {
+    const form = event.target;
+    if (!draftForms.has(form.id)) return;
+    queueMicrotask(() => { if (!form.isConnected) drafts.delete(form.id); });
+  }, true);
+  const nav = document.createElement('nav');
+  nav.className = 'app-nav';
+  nav.setAttribute('aria-label', '主要功能');
+  const routes = [['map','地图'],['records','标记'],['community','交流'],['account','我的']];
+  for (const [route, label] of routes) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.route = route;
+    button.innerHTML = '<span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true">' + paths[route] + '</svg></span><span>' + label + '</span>';
+    button.addEventListener('click', () => navigate(route));
+    nav.append(button);
+  }
+  document.body.append(nav);
+  const storage = document.createElement('div');
+  storage.hidden = true;
+  storage.id = 'nav-actions';
+  document.body.append(storage);
+  for (const id of ['records','community','account']) {
+    const button = document.getElementById(id);
+    if (button) storage.append(button);
+  }
+  const home = document.getElementById('home');
+  if (home) document.querySelector('.tools').append(home);
+  document.getElementById('ui-more')?.remove();
+  document.getElementById('ui-more-panel')?.remove();
+  function setActive(route) {
+    document.body.dataset.route = route;
+    for (const button of nav.querySelectorAll('button')) {
+      if (button.dataset.route === route) button.setAttribute('aria-current', 'page');
+      else button.removeAttribute('aria-current');
+    }
+  }
+  function navigate(route) {
+    if (route === 'map') {
+      if (dialog.open) dialog.close();
+      dialog.classList.remove('nav-page');
+      document.getElementById('cancel-placement')?.click();
+      setActive('map');
+      return;
+    }
+    document.getElementById('cancel-placement')?.click();
+    if (dialog.open) dialog.close();
+    document.getElementById(route)?.click();
+    // Navigation pages stay above the map and allow the bottom navigation to work.
+    if (dialog.open) {
+      dialog.close();
+      dialog.classList.add('nav-page');
+      dialog.show();
+      setActive(route);
+      dialog.scrollTop = 0;
+      dialog.querySelector('h2')?.focus({preventScroll:true});
+    }
+  }
+  dialog.addEventListener('close', () => {
+    if (!dialog.open) {
+      dialog.classList.remove('nav-page');
+      setActive('map');
+    }
+  });
+  new MutationObserver(() => {
+    if (!dialog.open || !dialog.classList.contains('nav-page')) return;
+    const content = document.getElementById('content');
+    for (const form of content.querySelectorAll('form')) {
+      if (!draftForms.has(form.id) || form.dataset.draftRestored) continue;
+      form.dataset.draftRestored = 'true';
+      for (const field of drafts.get(form.id) || []) {
+        const input = form.elements.namedItem(field.name);
+        if (input) { input.value = field.value; if (input.type === 'checkbox') input.checked = field.checked; }
+      }
+    }
+    if (content.querySelector('#marker-form, #marker-account')) setActive('records');
+    else if (content.querySelector('#board-form, #feedback-form')) setActive('community');
+    else if (content.querySelector('#xiline-email-form, .account-identity, #retry-account, #sync-now')) setActive('account');
+  }).observe(document.getElementById('content'), {childList:true, subtree:true});
+  const chip = document.querySelector('.sync-chip');
+  const accountNav = nav.querySelector('[data-route="account"]');
+  if (chip) {
+    const update = () => {
+      accountNav.dataset.sync = chip.dataset.status || 'guest';
+      accountNav.title = '我的 · ' + chip.textContent;
+    };
+    new MutationObserver(update).observe(chip, {attributes:true, childList:true, subtree:true, characterData:true});
+    update();
+  }
+  setActive('map');
+  const locateButton = document.getElementById('locate');
+  if (locateButton) {
+    const updateLocate = () => {
+      if (!locateButton.querySelector('svg') && !locateButton.disabled) {
+        locateButton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg><span>本人位置</span>';
+      }
+    };
+    new MutationObserver(updateLocate).observe(locateButton, {childList:true,attributes:true,attributeFilter:['disabled']});
+  }
+  requestAnimationFrame(() => {
+    if (typeof map !== 'undefined' && map) map.invalidateSize({pan:false});
+  });
+})();
+</script></body></html>
 
 
 
